@@ -1,0 +1,28 @@
+{
+  "name": "Demo shop",
+  "units": "m",
+  "width": 10,
+  "depth": 16,
+  "note": "Example layout. Copy to shop/map.json and edit it for your own shop; shop/map.json is not committed.",
+  "zones": [
+    {"id": "store",   "name": "Back store",    "side": "staff",    "rect": [0, 0, 10, 5]},
+    {"id": "packing", "name": "Packing",       "side": "staff",    "rect": [0, 5, 10, 4]},
+    {"id": "counter", "name": "Behind counter","side": "staff",    "rect": [0, 9, 10, 3.5]},
+    {"id": "front",   "name": "Customer side", "side": "customer", "rect": [0, 13.3, 10, 2.7]}
+  ],
+  "items": [
+    {"kind": "shelf",   "label": "Shelves",  "rect": [0, 0.3, 0.6, 4.4]},
+    {"kind": "shelf",   "label": "Shelves",  "rect": [9.4, 6, 0.6, 6]},
+    {"kind": "sacks",   "label": "Sacks",    "rect": [5, 0.5, 3, 2]},
+    {"kind": "table",   "label": "Packing table", "rect": [3, 6.5, 3, 1.2]},
+    {"kind": "desk",    "label": "Billing",  "rect": [1, 10, 2.6, 0.9]},
+    {"kind": "counter", "label": "Counter",  "rect": [0.5, 12.5, 8, 0.8]},
+    {"kind": "drum",    "label": "",         "at": [8.5, 3.5]},
+    {"kind": "door",    "label": "Entrance", "rect": [8.5, 15.8, 1.5, 0.2]}
+  ],
+  "cameras": [
+    {"id": "01", "name": "Camera 01", "sees": "Counter", "at": [0.4, 9.2], "dir": 60,  "fov": 80, "near": 0.8, "far": 7, "track": true},
+    {"id": "02", "name": "Camera 02", "sees": "Packing", "at": [9.6, 5.2], "dir": 200, "fov": 85, "near": 0.8, "far": 8, "track": true},
+    {"id": "03", "name": "Camera 03", "sees": "Store",   "at": [0.4, 4.8], "dir": 310, "fov": 85, "near": 0.8, "far": 8, "track": true}
+  ]
+}
