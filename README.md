@@ -18,12 +18,20 @@ for review, and managers approve them. Idle agents walk to the lounge for a brea
 - **Settings**: speed, bubbles, idle walking, and "I approve CEO tasks myself".
 - Click any agent to chat in the terminal (`help`, `status`, `tasks`, `team`, `report`, `role`).
 
+## Live shop map
+
+`shop.html` is a 2D map of a real shop with an anonymous pixel person for every
+person the CCTV cameras see, plus people per zone and minutes staffed today.
+On GitHub Pages it plays a demo; live dots come only from `shop/tracker.py` on the
+shop PC. Setup: [shop/README.md](shop/README.md).
+
 ## What's in the repo
 
 | Path | What it is |
 |------|------------|
 | `index.html` | The web app (GitHub Pages). Built from `web/template.html`. |
 | `web/template.html` | Page source. Edit this, not `index.html`. |
+| `shop.html`, `shop/` | Live shop map page, CCTV tracker, example map |
 | `build_pixel.py` | Puts roles, tasks and logs into the page: `python build_pixel.py` |
 | `company/roster.py` | Shared loaders + simulation rules used by everything below |
 | `company_sim.py` | Terminal simulation, no AI needed |
