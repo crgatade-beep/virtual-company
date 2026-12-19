@@ -42,15 +42,34 @@ LOCK = threading.Lock()
 
 
 # ---------------------------------------------------------------- map helpers
+def normalize(m: dict) -> dict:
+    """One-floor maps (width/depth/zones/items at the top) become a 1-floor list."""
+    if "floors" not in m:
+        m["floors"] = [{"id": "f1", "name": "Floor", "width": m["width"], "depth": m["depth"],
+                        "zones": m.get("zones", []), "items": m.get("items", [])}]
+    first = m["floors"][0]["id"]
+    for c in m["cameras"]:
+        c.setdefault("floor", first)
+    return m
+
+
 def load_map(path: str | None = None) -> dict:
     for p in ([Path(path)] if path else [SHOP / "map.json", SHOP / "map.example.json"]):
         if p.exists():
-            return json.loads(p.read_text(encoding="utf-8"))
+            return normalize(json.loads(p.read_text(encoding="utf-8")))
     raise SystemExit("no shop/map.json or shop/map.example.json")
 
 
-def zone_at(m: dict, x: float, y: float) -> dict | None:
-    for z in m["zones"]:
+def floor_of(m: dict, fid: str) -> dict:
+    return next(f for f in m["floors"] if f["id"] == fid)
+
+
+def all_zones(m: dict) -> list:
+    return [z for f in m["floors"] for z in f["zones"]]
+
+
+def zone_at(m: dict, fid: str, x: float, y: float) -> dict | None:
+    for z in floor_of(m, fid)["zones"]:
         zx, zy, zw, zh = z["rect"]
         if zx <= x < zx + zw and zy <= y < zy + zh:
             return z
@@ -96,33 +115,34 @@ class Tracker:
         self.day, self.secs, self.last_t = date.today(), {}, time.time()
 
     def update(self, pts: list, cams_of: list) -> list:
-        # merge the same person seen by 2+ cameras
+        """pts: (floor_id, x, y) per detection; cams_of: camera id per detection."""
+        # merge the same person seen by 2+ cameras on the same floor
         clusters = []
-        for (x, y), c in zip(pts, cams_of):
+        for (fid, x, y), c in zip(pts, cams_of):
             for cl in clusters:
-                if math.dist((x, y), cl["c"]) < MERGE_M:
+                if cl["f"] == fid and math.dist((x, y), cl["c"]) < MERGE_M:
                     cl["p"].append((x, y)); cl["cams"].add(c)
                     cl["c"] = tuple(sum(v) / len(cl["p"]) for v in zip(*cl["p"]))
                     break
             else:
-                clusters.append({"c": (x, y), "p": [(x, y)], "cams": {c}})
+                clusters.append({"f": fid, "c": (x, y), "p": [(x, y)], "cams": {c}})
         # keep ids stable: nearest previous dot within MATCH_M
         out, used = [], set()
         for cl in clusters:
             best, bd = None, MATCH_M
-            for pid, pp in self.prev.items():
-                d = math.dist(cl["c"], pp)
-                if pid not in used and d < bd:
+            for pid, (pf, px, py) in self.prev.items():
+                d = math.dist(cl["c"], (px, py))
+                if pid not in used and pf == cl["f"] and d < bd:
                     best, bd = pid, d
             if best is None:
                 best, self.next_id = self.next_id, self.next_id + 1
             used.add(best)
-            z = zone_at(self.m, *cl["c"])
+            z = zone_at(self.m, cl["f"], *cl["c"])
             if z and z["side"] == "excluded":
                 continue
-            out.append({"id": best, "x": round(cl["c"][0], 2), "y": round(cl["c"][1], 2),
+            out.append({"id": best, "floor": cl["f"], "x": round(cl["c"][0], 2), "y": round(cl["c"][1], 2),
                         "zone": z["id"] if z else None, "cams": sorted(cl["cams"])})
-        self.prev = {p["id"]: (p["x"], p["y"]) for p in out}
+        self.prev = {p["id"]: (p["floor"], p["x"], p["y"]) for p in out}
         # person-seconds per zone, reset each day
         now = time.time()
         if date.today() != self.day:
@@ -140,7 +160,7 @@ class Tracker:
             if p["zone"]:
                 counts[p["zone"]] = counts.get(p["zone"], 0) + 1
         zones = {z["id"]: {"now": counts.get(z["id"], 0), "secs_today": round(self.secs.get(z["id"], 0))}
-                 for z in self.m["zones"]}
+                 for z in all_zones(self.m)}
         with LOCK:
             STATE.update(mode=mode, t=time.time(), people=people, zones=zones, cams=cams)
 
@@ -148,12 +168,12 @@ class Tracker:
 # ------------------------------------------------------------------ mock mode
 def run_mock(m: dict, interval: float):
     tr = Tracker(m)
-    inside = [z for z in m["zones"] if z["side"] != "excluded"]
+    inside = [(f["id"], z) for f in m["floors"] for z in f["zones"] if z["side"] != "excluded"]
 
-    def rnd(z):
-        x, y, w, h = z["rect"]
+    def rnd(fz):
+        x, y, w, h = fz[1]["rect"]
         return [x + 0.3 + random.random() * (w - 0.6), y + 0.3 + random.random() * (h - 0.6)]
-    walkers = [{"p": rnd(z), "t": rnd(z), "z": z} for z in random.sample(inside, min(6, len(inside)))]
+    walkers = [{"p": rnd(z), "t": rnd(z), "z": z} for z in random.sample(inside, min(7, len(inside)))]
     while True:
         for w in walkers:
             dx, dy = w["t"][0] - w["p"][0], w["t"][1] - w["p"][1]
@@ -165,7 +185,7 @@ def run_mock(m: dict, interval: float):
             else:
                 s = min(0.7, d)
                 w["p"] = [w["p"][0] + dx / d * s, w["p"][1] + dy / d * s]
-        people = tr.update([tuple(w["p"]) for w in walkers], ["mock"] * len(walkers))
+        people = tr.update([(w["z"][0], *w["p"]) for w in walkers], ["mock"] * len(walkers))
         tr.publish("mock", people, {})
         time.sleep(interval)
 
@@ -221,6 +241,7 @@ def run_live(m: dict, a):
     from ultralytics import YOLO
     model = YOLO(a.model)
     H = {c["id"]: cam_homography(c) for c in cams}
+    FLOOR = {c["id"]: c["floor"] for c in cams}
     tr = Tracker(m)
     print(f"live: {len(cams)} cameras, model {a.model}, every {a.interval}s")
     while True:
@@ -234,8 +255,9 @@ def run_live(m: dict, a):
                 for x1, y1, x2, y2 in r.boxes.xyxy.tolist():
                     # feet = bottom-centre of the box, the point that touches the floor
                     x, y = apply_h(H[cid], (x1 + x2) / 2 / fw, y2 / fh)
-                    if 0 <= x <= m["width"] and 0 <= y <= m["depth"]:
-                        pts.append((x, y)); cams_of.append(cid)
+                    fl = floor_of(m, FLOOR[cid])
+                    if 0 <= x <= fl["width"] and 0 <= y <= fl["depth"]:
+                        pts.append((fl["id"], x, y)); cams_of.append(cid)
         people = tr.update(pts, cams_of)
         tr.publish("live", people, {cid: t.ok for cid, t in threads.items()})
         time.sleep(max(0.0, a.interval - (time.time() - t0)))

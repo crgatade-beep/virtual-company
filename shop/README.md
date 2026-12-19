@@ -64,6 +64,12 @@ the camera snapshot (tile corners, counter legs) and measure them on the floor:
 `img` is the point in the picture as a fraction of width/height (0 to 1), `map` the
 same point on the map in metres.
 
+### More than one floor
+
+Put each floor in a `floors` list (`id`, `name`, `width`, `depth`, `zones`, `items`) and
+give every camera a `"floor"`. The page shows a button per floor; zone counts cover all floors.
+One-floor maps (like the example) need no `floors` list.
+
 ## Seeing it on a phone, privately
 
 Do not open a port on the shop router. Use a private network between the PC and the phone:
