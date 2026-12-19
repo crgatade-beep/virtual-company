@@ -67,6 +67,15 @@ def load_agents() -> List[Dict]:
     return agents
 
 
+def load_skills() -> Dict[str, List[str]]:
+    """Skill file names per department folder, e.g. {"Sales": ["cold_outreach", ...]}."""
+    names = {"sales": "Sales", "ops": "Operations", "tech": "Technology", "executive": "Executive"}
+    out: Dict[str, List[str]] = {}
+    for path in sorted((BASE_DIR / "skills").glob("*/*.md")):
+        out.setdefault(names.get(path.parent.name, path.parent.name), []).append(path.stem)
+    return out
+
+
 def load_tasks() -> List[Dict]:
     if not TASKS_FILE.exists():
         return []

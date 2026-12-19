@@ -102,6 +102,48 @@
   .cmd { display: flex; gap: 8px; margin-top: 8px; }
   .cmd input { flex: 1; background: #0a0f1a; color: #f8fafc; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none; }
   footer { text-align: center; color: #475569; font-size: 11px; margin-top: 28px; }
+
+  /* top-down office */
+  .office-wrap { position: relative; width: 100%; border: 2px solid #1e293b; border-radius: 14px; overflow: hidden; background: #0b1220; }
+  .stage { position: absolute; left: 0; top: 0; width: 1000px; height: 620px; transform-origin: 0 0; }
+  .room { position: absolute; border: 4px solid #2b3445; border-top-width: 14px; border-radius: 4px; }
+  .room .lbl { position: absolute; top: -13px; left: 8px; font: 700 9px 'Courier New', monospace; letter-spacing: 2px; color: #94a3b8; }
+  .floor-wood { background-color: #6b4a2f; background-image: linear-gradient(#5c3f28 2px, transparent 2px); background-size: 100% 22px; }
+  .floor-tile { background-color: #39424f; background-image: linear-gradient(90deg, #333b47 2px, transparent 2px), linear-gradient(#333b47 2px, transparent 2px); background-size: 28px 28px; }
+  .floor-blue { background-color: #2d3a5a; background-image: linear-gradient(90deg, #283452 2px, transparent 2px), linear-gradient(#283452 2px, transparent 2px); background-size: 24px 24px; }
+  .floor-green { background-color: #2f4a3d; background-image: linear-gradient(90deg, #2a4237 2px, transparent 2px), linear-gradient(#2a4237 2px, transparent 2px); background-size: 24px 24px; }
+  .floor-purple { background-color: #3f3354; background-image: linear-gradient(90deg, #392e4c 2px, transparent 2px), linear-gradient(#392e4c 2px, transparent 2px); background-size: 24px 24px; }
+  .obj { position: absolute; image-rendering: pixelated; }
+  .desk2 { position: absolute; width: 96px; height: 38px; background: #a0703f; border: 3px solid #7a522c; border-radius: 3px; box-shadow: 0 4px 0 #5a3a1d; }
+  .mon { position: absolute; left: 30px; top: -18px; width: 34px; height: 24px; background: #1f2937; border: 3px solid #111827; border-radius: 2px; }
+  .mon i { position: absolute; inset: 2px; background: #0f172a; }
+  .desk2.on .mon i { background: repeating-linear-gradient(#0f172a 0 3px, var(--c) 3px 5px); animation: scroll 1s steps(4) infinite; }
+  @keyframes scroll { to { background-position: 0 10px; } }
+  .kb { position: absolute; left: 32px; top: 20px; width: 30px; height: 7px; background: #e5e7eb; border-radius: 1px; }
+  .chair { position: absolute; width: 26px; height: 22px; background: #334155; border: 3px solid #1e293b; border-radius: 6px 6px 3px 3px; }
+  .agent { position: absolute; width: 24px; height: 36px; transition: left 1.6s linear, top 1.6s linear; z-index: 5; cursor: pointer; }
+  .agent svg { display: block; width: 24px; height: 36px; image-rendering: pixelated; }
+  .agent .tag { position: absolute; top: 37px; left: 50%; transform: translateX(-50%); font: 700 8px 'Courier New', monospace; color: #f8fafc;
+                background: rgba(2,6,23,.75); padding: 1px 3px; border-radius: 3px; white-space: nowrap; }
+  .agent.sel .tag { background: #38bdf8; color: #020617; }
+  .bubble { position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 9;
+            font: 700 10px 'Segoe UI', system-ui, sans-serif; color: #e2e8f0; background: #1e293b; border: 2px solid #475569;
+            padding: 3px 7px; border-radius: 6px; box-shadow: 0 3px 0 rgba(0,0,0,.35); pointer-events: none; }
+  .bubble::after { content: ''; position: absolute; bottom: -6px; left: 50%; margin-left: -4px; border: 4px solid transparent; border-top-color: #475569; }
+  .bubble.tool { border-color: #38bdf8; color: #bae6fd; }
+  .bubble.wait { border-color: #facc15; color: #fde68a; }
+  .bubble.approve { border-color: #f97316; color: #fed7aa; pointer-events: auto; cursor: pointer; animation: pulse 1s infinite; }
+  .bubble.done { border-color: #22c55e; color: #bbf7d0; }
+  .bubble.idle { border-color: #64748b; color: #cbd5e1; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 3px rgba(249,115,22,.35); } }
+  .no-bubbles .bubble { display: none; }
+  .toolbar { display: flex; gap: 6px; padding: 8px; background: #0f172a; border-top: 2px solid #1e293b; }
+  .toolbar .btn { border-radius: 4px; font-family: 'Courier New', monospace; }
+  .toolbar .btn.purple { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .panel { display: none; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px; background: #0b1220; border-top: 1px solid #1e293b; font-size: 12px; }
+  .panel.open { display: flex; }
+  .panel input, .panel select { background: #020617; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px; }
+  .panel label { display: flex; gap: 6px; align-items: center; color: #cbd5e1; }
 </style>
 </head>
 <body>
@@ -129,8 +171,29 @@
     <div class="kpi"><b id="k-staff">0</b><span>Agents</span></div>
   </div>
 
-  <div class="section-title">// PIXEL OFFICE // hover a desk for details, click to open its terminal</div>
-  <div class="floor" id="floor"></div>
+  <div class="section-title">// PIXEL OFFICE // click an agent to open its terminal, click an orange bubble to approve</div>
+  <div class="office-wrap" id="office-wrap">
+    <div id="office-view"><div class="stage" id="stage"></div></div>
+    <div id="org-view" style="display:none;padding:12px"><div class="floor" id="floor"></div></div>
+    <div class="panel" id="panel-agent">
+      <label>Name <input id="na-name" maxlength="14" placeholder="e.g. Nova"></label>
+      <label>Team <select id="na-dept"></select></label>
+      <label>Role <input id="na-role" maxlength="30" value="Associate"></label>
+      <button class="btn primary" id="na-add">Hire</button>
+      <span id="na-msg" style="color:#94a3b8"></span>
+    </div>
+    <div class="panel" id="panel-settings">
+      <label>Speed <select id="set-speed"><option value="2200">Slow</option><option value="1200" selected>Normal</option><option value="450">Fast</option></select></label>
+      <label><input type="checkbox" id="set-bubbles" checked> Status bubbles</label>
+      <label><input type="checkbox" id="set-walk" checked> Idle walking</label>
+      <label><input type="checkbox" id="set-manual"> I approve CEO tasks myself</label>
+    </div>
+    <div class="toolbar">
+      <button class="btn purple" id="tb-agent">+ Agent</button>
+      <button class="btn" id="tb-layout">Layout</button>
+      <button class="btn" id="tb-settings">Settings</button>
+    </div>
+  </div>
 
   <div class="section-title">// TASK BOARD // from tasks/tasks.json</div>
   <div class="board" id="board"></div>
@@ -154,6 +217,7 @@
 <script type="application/json" id="company-data">/*__COMPANY_DATA__*/</script>
 <script>
 const DATA = JSON.parse(document.getElementById('company-data').textContent);
+DATA.agents_orig = JSON.parse(JSON.stringify(DATA.agents));
 const AGENTS = DATA.agents;                 // from roles/**/*.md
 const BY_ID = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const NEXT = { pending: 'in_progress', in_progress: 'review', review: 'done' };
@@ -174,6 +238,9 @@ const clock = () => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + St
 
 function reset() {
   stop();
+  AGENTS.length = 0; DATA.agents_orig.forEach(a => AGENTS.push(Object.assign({}, a)));
+  Object.keys(BY_ID).forEach(k => delete BY_ID[k]); AGENTS.forEach(a => BY_ID[a.id] = a);
+  Object.keys(state).forEach(k => delete state[k]);
   tasks = JSON.parse(JSON.stringify(DATA.tasks));
   minutes = 9 * 60;
   AGENTS.forEach(a => state[a.id] = { status: 'idle', task: null });
@@ -184,16 +251,17 @@ function reset() {
   document.getElementById('term').innerHTML = '';
   term('sys', 'Click any desk to connect to that agent.');
   current = null;
+  buildOffice();
   render();
 }
 
 function deskHTML(a) {
   const s = state[a.id];
   const px = PIXELS[a.level].split('').map(b => '<div class="px ' + (b === '1' ? 'on' : '') + '"></div>').join('');
-  const pillCls = s.status === 'working' ? 'working' : s.status === 'review' ? 'review' : s.status === 'done' ? 'done' : '';
+  const pillCls = s.status === 'working' ? 'working' : (s.status === 'review' || s.status === 'approve') ? 'review' : s.status === 'done' ? 'done' : '';
   const pill = s.status === 'idle' ? 'idle' : s.status + (s.task ? ' · ' + s.task : '');
   const task = s.task ? tasks.find(t => t.id === s.task) : null;
-  return '<div class="desk' + (s.status === 'working' || s.status === 'review' ? ' busy' : '') + (current === a.id ? ' sel' : '') +
+  return '<div class="desk' + (['working','review','approve'].includes(s.status) ? ' busy' : '') + (current === a.id ? ' sel' : '') +
     '" data-id="' + a.id + '">' +
     '<div class="tip"><b>' + esc(a.id) + (a.codename ? ' "' + esc(a.codename) + '"' : '') + '</b><br>' + esc(a.title) +
     '<br>Dept: ' + esc(a.dept) + ' · Reports to ' + esc(a.reports_to) +
@@ -204,7 +272,17 @@ function deskHTML(a) {
     '<div class="role">' + esc(a.title) + '</div><span class="pill ' + pillCls + '">' + esc(pill) + '</span></div>';
 }
 
+function syncBossStates() {
+  // a manager's bubble always shows the oldest task waiting for their approval
+  AGENTS.forEach(a => {
+    const waiting = tasks.find(t => t.status === 'review' && bossOf(t.assigned_to) === a.id);
+    if (waiting) state[a.id] = { status: 'approve', task: waiting.id };
+    else if (state[a.id].status === 'approve') state[a.id] = { status: 'idle', task: null };
+  });
+}
+
 function render() {
+  syncBossStates();
   const ceo = AGENTS.filter(a => a.level === 'ceo');
   const mgrs = AGENTS.filter(a => a.level === 'manager');
   let html = '<div class="row">' + ceo.map(deskHTML).join('') + '</div><div class="depts">';
@@ -233,6 +311,7 @@ function render() {
   document.getElementById('k-review').textContent = tasks.filter(t => t.status === 'review').length;
   document.getElementById('k-staff').textContent = AGENTS.length;
   document.getElementById('clock').textContent = clock();
+  officeSync();
 }
 
 function ready(t) {
@@ -240,14 +319,19 @@ function ready(t) {
 }
 
 function step() {
-  const movable = tasks.filter(t => NEXT[t.status || 'pending'] && ready(t));
-  if (!movable.length) { finish(); return false; }
+  const manual = document.getElementById('set-manual').checked;
+  const movable = tasks.filter(t => NEXT[t.status || 'pending'] && ready(t) &&
+    !(manual && t.status === 'review' && bossOf(t.assigned_to) === 'Owner'));
+  if (!movable.length) {
+    if (tasks.some(t => t.status === 'review')) { feed('warn', clock(), 'Waiting for your approval. Click the orange bubble.'); stop(); return false; }
+    finish(); return false;
+  }
   movable.sort((a, b) => (PRI[a.priority] ?? 3) - (PRI[b.priority] ?? 3) || a.id.localeCompare(b.id));
   const t = Math.random() < 0.6 ? movable[0] : movable[Math.floor(Math.random() * movable.length)];
   const old = t.status || 'pending';
   t.status = NEXT[old];
   const owner = t.assigned_to;
-  const boss = (BY_ID[owner] || {}).reports_to || 'Owner';
+  const boss = bossOf(owner);
   const crit = (t.acceptance_criteria && t.acceptance_criteria.length) ? t.acceptance_criteria : ['work completed'];
   minutes += 15;
   if (t.status === 'in_progress') {
@@ -256,12 +340,11 @@ function step() {
   } else if (t.status === 'review') {
     state[owner] = { status: 'review', task: t.id };
     feed('warn', clock(), owner + ' submitted ' + t.id + ' for review (' + crit[Math.floor(Math.random() * crit.length)] + ')');
-    if (BY_ID[boss]) state[boss] = { status: 'review', task: t.id };
+    if (BY_ID[boss]) state[boss] = { status: 'approve', task: t.id };
   } else {
-    state[owner] = { status: 'done', task: t.id };
-    if (BY_ID[boss]) state[boss] = { status: 'idle', task: null };
-    feed('ok', clock(), boss + ' approved ' + t.id + ' from ' + owner + ' ✓');
-    flash(owner);
+    t.status = 'review';
+    approveTask(t, boss);
+    return true;
   }
   render();
   if (current) refreshTermHeader();
@@ -342,13 +425,278 @@ function send() {
   setTimeout(() => term('bot', '<' + current + '> ' + reply(msg)), 300);
 }
 
+
+// ------------------------------------------------------------ office view
+function bossOf(id) { return (BY_ID[id] || {}).reports_to || 'Owner'; }
+
+function approveTask(t, by) {
+  if (t.status !== 'review') return;
+  t.status = 'done';
+  const owner = t.assigned_to;
+  state[owner] = { status: 'done', task: t.id, at: Date.now() };
+  feed('ok', clock(), by + ' approved ' + t.id + ' from ' + owner + ' ✓');
+  flash(owner);
+  render();
+  if (current) refreshTermHeader();
+}
+
+const ROOMS = {
+  Executive:  { x: 20,  y: 22,  w: 300, h: 228, floor: 'floor-wood',   label: 'CEO OFFICE' },
+  Lounge:     { x: 340, y: 22,  w: 640, h: 228, floor: 'floor-tile',   label: 'LOUNGE + MEETING' },
+  Sales:      { x: 20,  y: 278, w: 310, h: 322, floor: 'floor-blue',   label: 'SALES' },
+  Operations: { x: 345, y: 278, w: 310, h: 322, floor: 'floor-green',  label: 'OPERATIONS' },
+  Technology: { x: 670, y: 278, w: 310, h: 322, floor: 'floor-purple', label: 'TECHNOLOGY' }
+};
+const SKIN = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
+const HAIR = ['#2b1d0e', '#4a3121', '#111827', '#7c4a1e', '#a16207', '#6b7280'];
+const SPRITE = {   // 8 x 12, original art. h hair, s skin, e eye, b shirt, p pants, f shoes
+  front: ['..hhhh..', '.hhhhhh.', '.hssssh.', '.sesses.', '..ssss..', '.bbbbbb.', 'sbbbbbbs', 'sbbbbbbs', '.bbbbbb.', '.pp..pp.', '.pp..pp.', '.ff..ff.'],
+  walk1: ['..hhhh..', '.hhhhhh.', '.hssssh.', '.sesses.', '..ssss..', '.bbbbbb.', 'sbbbbbbs', '.bbbbbbs', '.bbbbbb.', '.pp..pp.', 'pp....pp', 'ff.....f'],
+  walk2: ['..hhhh..', '.hhhhhh.', '.hssssh.', '.sesses.', '..ssss..', '.bbbbbb.', 'sbbbbbbs', 'sbbbbbb.', '.bbbbbb.', '..pppp..', '..pppp..', '..ffff..'],
+  back:  ['..hhhh..', '.hhhhhh.', '.hhhhhh.', '.hhhhhh.', '..ssss..', '.bbbbbb.', 'sbbbbbbs', 'sbbbbbbs', '.bbbbbb.', '.pp..pp.', '.pp..pp.', '........'],
+  type1: ['..hhhh..', '.hhhhhh.', '.hhhhhh.', '.hhhhhh.', '..ssss..', 'sbbbbbbs', '.bbbbbb.', '.bbbbbb.', '.bbbbbb.', '.pp..pp.', '.pp..pp.', '........'],
+  type2: ['..hhhh..', '.hhhhhh.', '.hhhhhh.', '.hhhhhh.', '..ssss..', '.bbbbbbs', 'sbbbbbb.', '.bbbbbb.', '.bbbbbb.', '.pp..pp.', '.pp..pp.', '........']
+};
+const OFFICE = { agents: {}, seats: {}, frame: 0 };
+const opt = id => document.getElementById(id).checked;
+const hashN = (str, n) => [...str].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % n;
+
+function spriteSVG(frame, a) {
+  const pal = { h: HAIR[hashN(a.id, HAIR.length)], s: SKIN[hashN(a.id + 's', SKIN.length)], e: '#0f172a',
+                b: COLORS[a.dept] || '#94a3b8', p: '#334155', f: '#111827' };
+  let r = '';
+  SPRITE[frame].forEach((row, y) => [...row].forEach((c, x) => {
+    if (pal[c]) r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[c] + '"/>';
+  }));
+  return '<svg viewBox="0 0 8 12" shape-rendering="crispEdges">' + r + '</svg>';
+}
+
+function obj(stage, cls, x, y, w, h, style) {
+  const d = document.createElement('div');
+  d.className = 'obj ' + (cls || '');
+  d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + (style || '');
+  stage.appendChild(d);
+  return d;
+}
+
+function decorate(stage) {
+  const L = ROOMS.Lounge, E = ROOMS.Executive;
+  // lounge: meeting table, sofa, coffee, plants, shelves
+  obj(stage, '', L.x + 40, L.y + 70, 200, 70, 'background:#8b5e34;border:3px solid #6b4423;border-radius:8px;box-shadow:0 4px 0 #4a2f17');
+  for (let i = 0; i < 4; i++) {
+    obj(stage, 'chair', L.x + 55 + i * 45, L.y + 48, 26, 18, '');
+    obj(stage, 'chair', L.x + 55 + i * 45, L.y + 146, 26, 18, '');
+  }
+  obj(stage, '', L.x + 330, L.y + 150, 150, 40, 'background:#7c3aed;border:3px solid #5b21b6;border-radius:10px 10px 4px 4px');
+  obj(stage, '', L.x + 560, L.y + 20, 40, 52, 'background:#94a3b8;border:3px solid #475569;border-radius:3px');
+  obj(stage, '', L.x + 568, L.y + 30, 24, 10, 'background:#ef4444');
+  obj(stage, '', L.x + 300, L.y + 14, 200, 22, 'background:repeating-linear-gradient(90deg,#b45309 0 18px,#2563eb 18px 30px,#16a34a 30px 44px,#7c2d12 44px 56px);border:3px solid #78350f');
+  [[L.x + 600, L.y + 170], [L.x + 270, L.y + 175], [E.x + 250, E.y + 20]].forEach(([x, y]) => {
+    obj(stage, '', x, y, 26, 26, 'background:radial-gradient(circle,#22c55e 40%,#15803d 70%,transparent 72%)');
+    obj(stage, '', x + 7, y + 22, 12, 12, 'background:#9a3412');
+  });
+  obj(stage, '', E.x + 20, E.y + 14, 90, 20, 'background:repeating-linear-gradient(90deg,#1d4ed8 0 12px,#b91c1c 12px 22px,#a16207 22px 34px);border:3px solid #78350f');
+  ['Sales', 'Operations', 'Technology'].forEach(k => {
+    const R = ROOMS[k];
+    obj(stage, '', R.x + R.w - 40, R.y + R.h - 44, 22, 22, 'background:radial-gradient(circle,#22c55e 40%,#15803d 70%,transparent 72%)');
+    obj(stage, '', R.x + R.w - 34, R.y + R.h - 26, 10, 10, 'background:#9a3412');
+  });
+}
+
+function seatsFor(room, n, ceo) {
+  const out = [];
+  if (ceo) { out.push({ x: room.x + 110, y: room.y + 90 }); return out; }
+  const cols = 2, gx = 140, gy = 100;
+  for (let i = 0; i < n; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    out.push({ x: room.x + 30 + c * gx, y: room.y + 30 + r * gy });
+  }
+  return out;
+}
+
+function buildOffice() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = '';
+  OFFICE.agents = {}; OFFICE.seats = {};
+  for (const [k, R] of Object.entries(ROOMS)) {
+    const d = obj(stage, 'room ' + R.floor, R.x, R.y, R.w, R.h, '');
+    d.className = 'room ' + R.floor;
+    d.innerHTML = '<span class="lbl">' + esc(R.label) + '</span>';
+  }
+  decorate(stage);
+  const groups = { Executive: AGENTS.filter(a => a.level === 'ceo') };
+  ['Sales', 'Operations', 'Technology'].forEach(dpt => {
+    const mgr = AGENTS.filter(a => a.level === 'manager' && a.dept === dpt);
+    groups[dpt] = mgr.concat(AGENTS.filter(a => a.level === 'staff' && a.dept === dpt));
+  });
+  for (const [dpt, list] of Object.entries(groups)) {
+    seatsFor(ROOMS[dpt], list.length, dpt === 'Executive').forEach((p, i) => {
+      const a = list[i];
+      const desk = document.createElement('div');
+      desk.className = 'desk2';
+      desk.style.cssText = 'left:' + p.x + 'px;top:' + (p.y + 18) + 'px;--c:' + (COLORS[a.dept] || '#38bdf8');
+      desk.innerHTML = '<div class="mon"><i></i></div><div class="kb"></div>';
+      stage.appendChild(desk);
+      obj(stage, 'chair', p.x + 35, p.y + 66, 26, 22, '');
+      const seat = { x: p.x + 36, y: p.y + 50 };
+      OFFICE.seats[a.id] = seat;
+      const el = document.createElement('div');
+      el.className = 'agent';
+      el.style.left = seat.x + 'px'; el.style.top = seat.y + 'px';
+      el.innerHTML = '<div class="bubble idle" style="display:none"></div>' + spriteSVG('back', a) + '<span class="tag">' + esc(a.id) + '</span>';
+      el.onclick = () => select(a.id);
+      el.querySelector('.bubble').onclick = e => {
+        e.stopPropagation();
+        const t = tasks.find(x => x.id === state[a.id].task);
+        if (t && state[a.id].status === 'approve') approveTask(t, bossOf(t.assigned_to) === 'Owner' ? 'Owner' : a.id);
+      };
+      stage.appendChild(el);
+      OFFICE.agents[a.id] = { el, desk, a, at: 'seat', back: 0, frame: 'back' };
+    });
+  }
+  // the Owner approves CEO tasks: show a bubble for that on the CEO's door
+  fitOffice();
+  officeSync();
+}
+
+function fitOffice() {
+  const wrap = document.getElementById('office-view');
+  const scale = Math.min(1, wrap.clientWidth / 1000) || 1;
+  document.getElementById('stage').style.transform = 'scale(' + scale + ')';
+  wrap.style.height = (620 * scale) + 'px';
+  wrap.style.position = 'relative';
+}
+
+function bubbleFor(id) {
+  const s = state[id];
+  const a = BY_ID[id];
+  const task = s.task ? tasks.find(t => t.id === s.task) : null;
+  if (s.status === 'working' && task) {
+    const tools = (DATA.skills || {})[a.dept] || [];
+    if (tools.length && (OFFICE.frame + hashN(id, 5)) % 6 < 3)
+      return ['tool', '🔧 Using tool: ' + tools[(hashN(task.id + id, tools.length) + Math.floor(OFFICE.frame / 6)) % tools.length]];
+    return ['tool', '⌨ Typing · ' + task.id];
+  }
+  if (s.status === 'review') return ['wait', '⏳ Waiting review · ' + s.task];
+  if (s.status === 'approve') return ['approve', '✋ Needs approval · ' + s.task];
+  if (s.status === 'done') return Date.now() - (s.at || 0) < 5000 ? ['done', '✅ Done · ' + s.task] : null;
+  const me = OFFICE.agents[id];
+  if (me && me.at === 'away') return ['idle', '☕ Break'];
+  return null;
+}
+
+function officeSync() {
+  if (!OFFICE.agents || !Object.keys(OFFICE.agents).length) return;
+  document.getElementById('office-wrap').classList.toggle('no-bubbles', !opt('set-bubbles'));
+  // CEO-level tasks waiting on the Owner get the bubble on the CEO
+  const ownerWait = tasks.find(t => t.status === 'review' && bossOf(t.assigned_to) === 'Owner');
+  for (const [id, o] of Object.entries(OFFICE.agents)) {
+    let b = bubbleFor(id);
+    if (id === 'CEO-01' && ownerWait && opt('set-manual')) {
+      state[id] = { status: 'approve', task: ownerWait.id };
+      b = ['approve', '✋ Needs your approval · ' + ownerWait.id];
+    }
+    const el = o.el.querySelector('.bubble');
+    if (b) { el.className = 'bubble ' + b[0]; el.textContent = b[1]; el.style.display = ''; }
+    else el.style.display = 'none';
+    o.el.classList.toggle('sel', current === id);
+    const busy = ['working', 'review', 'approve'].includes(state[id].status);
+    o.desk.classList.toggle('on', state[id].status === 'working');
+    if (busy && o.at !== 'seat') walkTo(o, OFFICE.seats[id], 'seat');
+  }
+}
+
+function walkTo(o, p, where) {
+  o.at = 'walking';
+  o.el.style.left = p.x + 'px'; o.el.style.top = p.y + 'px';
+  clearTimeout(o.arrive);
+  o.arrive = setTimeout(() => { o.at = where; o.back = Date.now() + 3000 + Math.random() * 4000; officeSync(); }, 1650);
+}
+
+function officeTick() {
+  OFFICE.frame++;
+  const L = ROOMS.Lounge;
+  for (const [id, o] of Object.entries(OFFICE.agents)) {
+    const s = state[id].status;
+    let frame = 'back';
+    if (o.at === 'walking') frame = OFFICE.frame % 2 ? 'walk1' : 'walk2';
+    else if (o.at === 'away') frame = 'front';
+    else if (s === 'working') frame = OFFICE.frame % 2 ? 'type1' : 'type2';
+    if (frame !== o.frame) { o.frame = frame; o.el.querySelector('svg').outerHTML = spriteSVG(frame, o.a); }
+    if (!opt('set-walk')) {
+      if (o.at === 'away') walkTo(o, OFFICE.seats[id], 'seat');
+      continue;
+    }
+    const idle = s === 'idle' || s === 'done';
+    if (idle && o.at === 'seat' && Math.random() < 0.04) {
+      const spot = Math.random() < 0.7
+        ? { x: L.x + 30 + Math.random() * (L.w - 80), y: L.y + 30 + Math.random() * (L.h - 80) }
+        : { x: ROOMS[o.a.dept === 'Executive' ? 'Executive' : o.a.dept].x + 20 + Math.random() * 240, y: ROOMS[o.a.dept === 'Executive' ? 'Executive' : o.a.dept].y + 200 };
+      walkTo(o, spot, 'away');
+    } else if (o.at === 'away' && Date.now() > o.back) {
+      walkTo(o, OFFICE.seats[id], 'seat');
+    }
+  }
+  if (OFFICE.frame % 3 === 0) officeSync();
+}
+
+// ------------------------------------------------------------ toolbar
+let hires = 0;
+function togglePanel(id) {
+  ['panel-agent', 'panel-settings'].forEach(p => {
+    const el = document.getElementById(p);
+    el.classList.toggle('open', p === id ? !el.classList.contains('open') : false);
+  });
+}
+function hire() {
+  const name = document.getElementById('na-name').value.trim() || 'Nova';
+  const dept = document.getElementById('na-dept').value;
+  const role = document.getElementById('na-role').value.trim() || 'Associate';
+  const mgr = AGENTS.find(a => a.level === 'manager' && a.dept === dept);
+  const team = AGENTS.filter(a => a.dept === dept);
+  if (team.length >= 6) { document.getElementById('na-msg').textContent = dept + ' room is full (6 desks).'; return; }
+  hires++;
+  const prefix = { Sales: 'S', Operations: 'O', Technology: 'T' }[dept];
+  let n = 1; while (BY_ID[prefix + '-' + String(n).padStart(2, '0')]) n++;
+  const a = { id: prefix + '-' + String(n).padStart(2, '0'), codename: name, title: role, reports_to: mgr.id, dept,
+              level: 'staff', specialization: 'New hire (added in the browser)', role_file: '(not saved)' };
+  AGENTS.push(a); BY_ID[a.id] = a; state[a.id] = { status: 'idle', task: null };
+  const tid = 'T' + String(Math.max(...tasks.map(t => parseInt(t.id.slice(1)) || 0)) + 1).padStart(3, '0');
+  tasks.push({ id: tid, assigned_to: a.id, description: 'Onboarding: read role file and ' + dept + ' skills', status: 'pending',
+               priority: 'medium', dependencies: [], acceptance_criteria: ['Skills read', 'Intro sent to ' + mgr.id] });
+  feed('sys', clock(), mgr.id + ' hired ' + a.id + ' "' + name + '" (' + role + '). First task ' + tid + '.');
+  document.getElementById('na-msg').textContent = 'Hired ' + a.id + '. Not saved to the repo.';
+  buildOffice(); render();
+}
+
+function initToolbar() {
+  document.getElementById('na-dept').innerHTML = ['Sales', 'Operations', 'Technology'].map(d => '<option>' + d + '</option>').join('');
+  document.getElementById('tb-agent').onclick = () => togglePanel('panel-agent');
+  document.getElementById('tb-settings').onclick = () => togglePanel('panel-settings');
+  document.getElementById('na-add').onclick = hire;
+  document.getElementById('tb-layout').onclick = () => {
+    const office = document.getElementById('office-view'), org = document.getElementById('org-view');
+    const showOrg = org.style.display === 'none';
+    org.style.display = showOrg ? '' : 'none';
+    office.style.display = showOrg ? 'none' : '';
+    document.getElementById('tb-layout').textContent = showOrg ? 'Layout: org chart' : 'Layout';
+    if (!showOrg) fitOffice();
+  };
+  ['set-bubbles', 'set-walk', 'set-manual'].forEach(id => document.getElementById(id).onchange = () => { officeSync(); if (id === 'set-manual' && !opt(id)) { AGENTS.forEach(a => { if (state[a.id].status === 'approve' && a.id === 'CEO-01') state[a.id] = { status: 'idle', task: null }; }); render(); } });
+  window.addEventListener('resize', fitOffice);
+  setInterval(officeTick, 350);
+}
+
 document.getElementById('btn-start').onclick = start;
 document.getElementById('btn-pause').onclick = stop;
 document.getElementById('btn-step').onclick = () => { stop(); step(); };
 document.getElementById('btn-reset').onclick = reset;
-document.getElementById('speed').onchange = () => { if (timer) { stop(); start(); } };
+const setSpeed = v => { document.getElementById('speed').value = v; document.getElementById('set-speed').value = v; if (timer) { stop(); start(); } };
+document.getElementById('speed').onchange = e => setSpeed(e.target.value);
+document.getElementById('set-speed').onchange = e => setSpeed(e.target.value);
 document.getElementById('btn-send').onclick = send;
 document.getElementById('inp').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+initToolbar();
 reset();
 </script>
 </body>

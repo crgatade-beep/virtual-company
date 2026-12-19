@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 
-from company.roster import BASE_DIR, load_agents, load_tasks, load_work_log
+from company.roster import BASE_DIR, load_agents, load_skills, load_tasks, load_work_log
 
 TEMPLATE = BASE_DIR / "web" / "template.html"
 OUT = BASE_DIR / "index.html"
@@ -18,7 +18,8 @@ MARK = "/*__COMPANY_DATA__*/"
 
 
 def main() -> int:
-    data = {"agents": load_agents(), "tasks": load_tasks(), "work_log": load_work_log()}
+    data = {"agents": load_agents(), "tasks": load_tasks(), "work_log": load_work_log(),
+            "skills": load_skills()}
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = TEMPLATE.read_text(encoding="utf-8")
     if MARK not in html:

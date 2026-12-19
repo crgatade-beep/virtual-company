@@ -8,8 +8,15 @@ runs in the terminal, and an optional AI mode runs the agents on a local Ollama 
 
 https://crgatade-beep.github.io/virtual-company
 
-Press **Start day**: agents pick up tasks, send them for review, and managers approve them.
-Hover a desk for details, click it to chat (`help`, `status`, `tasks`, `team`, `report`, `role`).
+Press **Start day**: agents sit at their desks, type, use tools (their skills), send tasks
+for review, and managers approve them. Idle agents walk to the lounge for a break.
+
+- **Bubbles** over heads show live status: Typing, Using tool, Waiting review, Needs approval.
+  Click an orange **Needs approval** bubble to approve it yourself.
+- **+ Agent** hires a new team member in the browser (with an onboarding task).
+- **Layout** switches between the office and the org chart.
+- **Settings**: speed, bubbles, idle walking, and "I approve CEO tasks myself".
+- Click any agent to chat in the terminal (`help`, `status`, `tasks`, `team`, `report`, `role`).
 
 ## What's in the repo
 
